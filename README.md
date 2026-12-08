@@ -1,25 +1,40 @@
-# Site d'anniversaire
+# Pour Saba Ruth — 20 ans
 
-Site statique (HTML/CSS/JS) hébergé sur GitHub Pages.
+Une petite expérience narrative : de la nuit du 6 décembre à la lumière de ses vingt ans.
+
+En ligne : https://paul-kombetto1.github.io/anniversaire/
+
+## Les chapitres
+
+| | Chapitre | Ce qui se passe |
+|---|---|---|
+| — | Intro | « Certaines personnes méritent bien plus qu'un simple message… » — le bouton lance la musique |
+| I | Le 6 au soir | La carte du 6 se retourne sur le 7 ; un soleil traverse la journée, du matin au soir |
+| II | Le fil | Un fil doré se dessine au défilement… puis se rompt |
+| III | Pardon | Les excuses, puis une bougie à allumer d'un toucher |
+| IV | Mes prières | Trois lanternes à libérer : santé, protection, projets |
+| V | Ton chemin | Une constellation : études, avenir, ambitions, opportunités, objectifs |
+| VI | Grandir | Une fleur qui s'ouvre au fil des mots |
+| VII | Toi | La photographie, révélée dans la lumière |
+| VIII | Ce que je crois | Typographie animée : confiance, fierté, grands rêves |
+| IX | Pour toujours | Les trois choses à retenir, la signature, et la lettre intégrale dans son enveloppe |
 
 ## Structure
 
 ```
-anniversaire/
-├── index.html        Page principale
-├── css/style.css     Styles
-├── js/main.js        Contenu (objet CONFIG) et compte à rebours
-└── assets/images/    Photos
+index.html            Contenu et scènes
+css/style.css         Direction artistique et animations
+js/main.js            Musique, défilement, particules, interactions
+assets/images/        Photographie (originale, non retouchée)
+assets/audio/         Musique
 ```
 
-## Personnaliser
+## Tests
 
-Modifier l'objet `CONFIG` en haut de `js/main.js` (prénom, date, message, photos, vœux).
+`index.html?preview#s-finale` affiche une scène dans son état final (sans intro ni transitions) ;
+`&p=0.5` fixe l'avancement des scènes défilées ; `?preview=letter` ouvre la lettre.
 
-## Voir en local
+## Crédits
 
-Ouvrir `index.html` dans le navigateur.
-
-## Publier
-
-Le dépôt est publié via GitHub Pages (branche `main`, dossier racine).
+Musique : « Touching Moments Two - Higher », Kevin MacLeod (incompetech.com) —
+Licensed under Creative Commons: By Attribution 4.0 — https://creativecommons.org/licenses/by/4.0/

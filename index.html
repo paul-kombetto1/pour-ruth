@@ -2,60 +2,279 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Joyeux anniversaire !</title>
-  <meta name="description" content="Un site pour célébrer un anniversaire spécial.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Une petite surprise pour toi…</title>
+  <meta name="description" content="Certaines personnes méritent bien plus qu'un simple message.">
+  <meta name="theme-color" content="#0b0710">
+  <meta property="og:title" content="Une petite surprise pour toi…">
+  <meta property="og:description" content="Certaines personnes méritent bien plus qu'un simple message.">
+  <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/images/saba.jpg">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="locked" data-phase="night">
 
-  <!-- Accueil -->
-  <header class="hero" id="accueil">
-    <p class="hero__eyebrow">Aujourd'hui, on célèbre</p>
-    <h1 class="hero__title">Joyeux anniversaire, <span id="prenom">[Prénom]</span> !</h1>
-    <p class="hero__date" id="date-anniv">[Date]</p>
-    <a href="#message" class="btn">Découvrir la surprise</a>
-  </header>
+  <!-- Ciel : les couches se fondent d'un chapitre à l'autre -->
+  <div class="sky" aria-hidden="true">
+    <i class="l-night"></i><i class="l-ember"></i><i class="l-dawn"></i><i class="l-rose"></i><i class="l-gold"></i>
+  </div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><span></span></div>
 
-  <main>
-    <!-- Compte à rebours -->
-    <section class="section" id="compte-a-rebours">
-      <h2>Le grand jour</h2>
-      <div class="countdown" id="countdown">
-        <div><span id="cd-jours">0</span><small>jours</small></div>
-        <div><span id="cd-heures">0</span><small>heures</small></div>
-        <div><span id="cd-minutes">0</span><small>minutes</small></div>
-        <div><span id="cd-secondes">0</span><small>secondes</small></div>
+  <audio id="music" src="assets/audio/musique.mp3" preload="none" loop></audio>
+
+  <!-- Contrôle du son -->
+  <div class="sound" id="sound" hidden>
+    <button class="sound__toggle" id="soundToggle" aria-label="Couper la musique" aria-pressed="true">
+      <span class="eq"><i></i><i></i><i></i><i></i></span>
+    </button>
+    <input class="sound__vol" id="soundVol" type="range" min="0" max="100" value="60" aria-label="Volume de la musique">
+  </div>
+
+  <!-- ============ INTRO ============ -->
+  <section class="intro" id="intro">
+    <div class="intro__inner">
+      <p class="eyebrow intro__eyebrow">Pour Saba Ruth</p>
+      <p class="intro__line" style="--d:.6s">Certaines personnes méritent bien plus qu'un simple message.</p>
+      <p class="intro__line intro__line--em" style="--d:2.6s">Cette petite surprise est pour toi…</p>
+      <button class="intro__btn" id="startBtn" style="--d:4.2s">
+        <span class="intro__btn-ring"></span>
+        <span class="intro__btn-label">Ouvrir</span>
+      </button>
+      <p class="intro__hint" style="--d:5s">Monte un peu le son ♪</p>
+    </div>
+  </section>
+
+  <main id="story">
+
+    <!-- ============ I. LE 6 AU SOIR ============ -->
+    <section class="scrolly" id="s-soir" data-phase="night" style="--h:280">
+      <div class="sticky">
+        <p class="chapter"><span>I</span>Le 6 au soir</p>
+
+        <div class="datecard" id="datecard">
+          <div class="datecard__inner">
+            <div class="datecard__face datecard__front">
+              <span class="datecard__month">Décembre</span>
+              <span class="datecard__day">6</span>
+              <span class="datecard__note">le soir</span>
+            </div>
+            <div class="datecard__face datecard__back">
+              <span class="datecard__month">Décembre</span>
+              <span class="datecard__day">7</span>
+              <span class="datecard__note">ton jour</span>
+            </div>
+          </div>
+        </div>
+
+        <svg class="dayarc" viewBox="0 0 300 120" aria-hidden="true" data-at=".52">
+          <path id="arcPath" d="M20 105 Q150 -20 280 105" fill="none"/>
+          <circle id="arcSun" r="6" cx="20" cy="105"/>
+          <text x="20" y="118" text-anchor="middle">matin</text>
+          <text x="280" y="118" text-anchor="middle">soir</text>
+        </svg>
+
+        <div class="stack">
+          <p class="line" data-at=".06" data-out=".42">Le 6 au soir, <em>j'y pensais encore.</em></p>
+          <p class="line line--sub" data-at=".2" data-out=".42">Je savais que ton anniversaire approchait.</p>
+          <p class="line" data-at=".5">Et puis le 7 est arrivé…</p>
+          <p class="line line--sub" data-at=".66">J'ai été pris par énormément de choses, du matin jusqu'au soir.</p>
+        </div>
+
+        <div class="scroll-hint" data-out=".1"><span></span>Fais défiler doucement</div>
       </div>
     </section>
 
-    <!-- Message -->
-    <section class="section" id="message">
-      <h2>Un mot pour toi</h2>
-      <p class="message">[Ton message ici]</p>
-    </section>
-
-    <!-- Galerie -->
-    <section class="section" id="galerie">
-      <h2>Nos souvenirs</h2>
-      <div class="gallery" id="gallery">
-        <!-- Les photos seront ajoutées dans assets/images/ -->
+    <!-- ============ II. LE FIL ============ -->
+    <section class="scrolly" id="s-fil" data-phase="night" style="--h:240">
+      <div class="sticky">
+        <p class="chapter"><span>II</span>Le fil</p>
+        <svg class="thread" id="thread" viewBox="0 0 400 220" aria-hidden="true">
+          <path class="thread__a" pathLength="1" d="M-10 150 C 60 40, 120 200, 190 110"/>
+          <path class="thread__b" pathLength="1" d="M190 110 C 250 30, 320 190, 410 70"/>
+          <circle class="thread__spark" cx="190" cy="110" r="3"/>
+        </svg>
+        <div class="stack">
+          <p class="line line--sub" data-at=".08" data-out=".7">Une journée qui file, des choses qui s'enchaînent…</p>
+          <p class="line line--big" data-at=".74">et j'ai complètement <em>perdu le fil.</em></p>
+        </div>
       </div>
     </section>
 
-    <!-- Mots des proches -->
-    <section class="section" id="voeux">
-      <h2>Les vœux de tes proches</h2>
-      <div class="wishes" id="wishes"></div>
+    <!-- ============ III. PARDON ============ -->
+    <section class="scene scene--pardon" id="s-pardon" data-phase="ember">
+      <p class="chapter reveal"><span>III</span>Pardon</p>
+      <h2 class="pardon-word reveal" aria-label="Pardon.">
+        <span>P</span><span>a</span><span>r</span><span>d</span><span>o</span><span>n</span><span>.</span>
+      </h2>
+      <p class="line-r reveal">Je m'en veux vraiment.</p>
+      <p class="line-r line-r--sub reveal">Je sais que cela n'excuse pas mon oubli.</p>
+      <p class="line-r reveal">Mais je tenais à ce que tu saches que je regrette sincèrement de ne pas avoir été au rendez-vous pour <em>cette journée si spéciale.</em></p>
+
+      <div class="candle-zone reveal" id="candleZone">
+        <p class="line-r line-r--sub">Je n'étais pas là pour ta bougie.<br>Laisse-moi au moins en allumer une pour toi.</p>
+        <button class="candle" id="candle" aria-label="Allumer la bougie">
+          <span class="candle__halo"></span>
+          <span class="candle__flame"></span>
+          <span class="candle__wick"></span>
+          <span class="candle__wax"></span>
+        </button>
+        <p class="hint" id="candleHint">Touche la mèche</p>
+        <p class="line-r candle-after">Cette flamme est pour toi, Saba.</p>
+      </div>
+    </section>
+
+    <!-- ============ IV. MES PRIÈRES ============ -->
+    <section class="scene scene--prayers" id="s-prieres" data-phase="dawn">
+      <p class="chapter reveal"><span>IV</span>Mes prières</p>
+      <h2 class="title reveal">Je prie le Seigneur pour toi.</h2>
+      <p class="hint reveal" id="lanternHint">Touche chaque lanterne pour la laisser s'envoler</p>
+
+      <ul class="prayers" aria-live="polite">
+        <li data-wish="0">Qu'il t'accorde une <em>excellente santé.</em></li>
+        <li data-wish="1">Qu'il te <em>protège.</em></li>
+        <li data-wish="2">Qu'il t'accompagne dans <em>tout ce que tu entreprends.</em></li>
+      </ul>
+
+      <div class="lanterns reveal">
+        <button class="lantern" data-wish="0" style="--sway:-1"><span class="lantern__body"></span><span class="lantern__label">Ta santé</span></button>
+        <button class="lantern" data-wish="1" style="--sway:1"><span class="lantern__body"></span><span class="lantern__label">Ta protection</span></button>
+        <button class="lantern" data-wish="2" style="--sway:-1"><span class="lantern__body"></span><span class="lantern__label">Tes projets</span></button>
+      </div>
+    </section>
+
+    <!-- ============ V. TON CHEMIN ============ -->
+    <section class="scrolly" id="s-chemin" data-phase="dawn" style="--h:300">
+      <div class="sticky">
+        <p class="chapter"><span>V</span>Ton chemin</p>
+        <svg class="constellation" id="constellation" viewBox="0 0 360 360" aria-hidden="true">
+          <g class="c-lines"></g>
+          <g class="c-stars"></g>
+        </svg>
+        <div class="stack">
+          <p class="line line--sub" data-at=".02" data-out=".3">Je lui confie particulièrement</p>
+          <p class="line" data-at=".1" data-out=".3">tes études, ton avenir et tes ambitions.</p>
+          <p class="line" data-at=".36" data-out=".58">Qu'il te guide,</p>
+          <p class="line" data-at=".6" data-out=".8">t'oriente vers les bonnes opportunités</p>
+          <p class="line" data-at=".82">et te permette d'atteindre <em>tous tes objectifs.</em></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VI. GRANDIR ============ -->
+    <section class="scrolly" id="s-grandir" data-phase="rose" style="--h:260">
+      <div class="sticky">
+        <p class="chapter"><span>VI</span>Grandir</p>
+        <svg class="bloom" id="bloom" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+        <div class="stack">
+          <p class="line line--sub" data-at=".02" data-out=".3">Au-delà de tes réussites académiques et professionnelles,</p>
+          <p class="line" data-at=".32" data-out=".55">je te souhaite de <em>grandir,</em></p>
+          <p class="line" data-at=".56" data-out=".76">de <em>t'épanouir,</em></p>
+          <p class="line" data-at=".78">et de devenir une personne dont tu seras <em>profondément fière.</em></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VII. TOI ============ -->
+    <section class="scene scene--photo" id="s-toi" data-phase="rose">
+      <p class="chapter reveal"><span>VII</span>Toi</p>
+      <div class="portrait" id="portrait">
+        <span class="portrait__twenty" aria-hidden="true">20</span>
+        <span class="portrait__glow" aria-hidden="true"></span>
+        <span class="portrait__outline" aria-hidden="true"></span>
+        <div class="portrait__frame">
+          <img src="assets/images/saba.jpg" alt="Saba Ruth" width="715" height="715" decoding="async">
+          <span class="portrait__sheen" aria-hidden="true"></span>
+        </div>
+      </div>
+      <h2 class="name reveal">Saba Ruth</h2>
+      <p class="dates reveal">7 décembre · <em>vingt ans</em></p>
+    </section>
+
+    <!-- ============ VIII. CE QUE JE CROIS ============ -->
+    <section class="scrolly" id="s-crois" data-phase="gold" style="--h:340">
+      <div class="sticky">
+        <p class="chapter"><span>VIII</span>Ce que je crois</p>
+        <div class="stack stack--kinetic">
+          <p class="kin" data-at=".03" data-out=".22">Je crois <em>énormément</em> en toi.</p>
+          <p class="kin" data-at=".24" data-out=".44">Je suis convaincu que tu accompliras <em>de grandes choses.</em></p>
+          <p class="kin kin--big" data-at=".46" data-out=".66">Tu es notre <em>fierté.</em></p>
+          <p class="kin" data-at=".68">Je te souhaite une vie aussi <em>belle et grandiose</em> que les rêves que tu portes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ IX. FINALE ============ -->
+    <section class="scene scene--finale" id="s-finale" data-phase="gold">
+      <p class="chapter reveal"><span>IX</span>Pour toujours</p>
+      <p class="lead reveal">Si tu ne dois retenir que trois choses…</p>
+
+      <div class="three">
+        <article class="three__item reveal">
+          <span class="three__num">1</span>
+          <h3>Pardon.</h3>
+          <p>Je suis sincèrement désolé d'avoir oublié ton anniversaire.</p>
+        </article>
+        <article class="three__item reveal">
+          <span class="three__num">2</span>
+          <h3>Je prie pour toi.</h3>
+          <p>Pour ta vie, ton avenir et ta réussite.</p>
+        </article>
+        <article class="three__item reveal">
+          <span class="three__num">3</span>
+          <h3>Je crois en toi.</h3>
+          <p>Je suis fier de toi et je te souhaite de grandes choses.</p>
+        </article>
+      </div>
+
+      <p class="blessing reveal">Que cette nouvelle année de vie soit remplie de <em>grâces</em>, de <em>belles surprises</em> et de <em>grandes victoires.</em></p>
+      <p class="blessing blessing--big reveal">Que les plus belles choses de ta vie soient encore devant toi.</p>
+
+      <p class="signature reveal">Avec toute mon affection,<br>ton grand frère. <span class="heart">❤️</span></p>
+
+      <div class="final reveal" id="final">
+        <h2 class="final__title">Joyeux anniversaire,<br><em>ma petite sœur adorée.</em> <span class="heart">❤️</span></h2>
+        <p class="final__name">Saba Ruth · 20 ans</p>
+      </div>
+
+      <div class="actions reveal">
+        <button class="btn btn--gold" id="openLetter">Lire ma lettre</button>
+        <button class="btn btn--ghost" id="replay">Revivre depuis le début</button>
+      </div>
+
+      <footer class="credits">
+        Musique : « Touching Moments Two - Higher », Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>)<br>
+        Licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons : By Attribution 4.0</a>
+      </footer>
     </section>
   </main>
 
-  <footer class="footer">
-    <p>Fait avec amour ❤</p>
-  </footer>
+  <!-- ============ LETTRE ============ -->
+  <div class="letter" id="letter" aria-hidden="true" role="dialog" aria-label="Ma lettre">
+    <button class="letter__close" id="closeLetter" aria-label="Fermer la lettre">×</button>
+
+    <div class="envelope" id="envelope">
+      <div class="envelope__back"></div>
+      <div class="envelope__paper"></div>
+      <div class="envelope__front"></div>
+      <div class="envelope__flap"></div>
+      <button class="envelope__seal" id="seal" aria-label="Ouvrir l'enveloppe">❤</button>
+      <p class="hint envelope__hint">Touche le sceau</p>
+    </div>
+
+    <article class="sheet" id="sheet" tabindex="-1">
+      <p>Bonjour ma petite sœur adorée ❤️</p>
+      <p>J'espère que tu vas bien. Avant toute chose, je tiens à te présenter mes sincères excuses pour cet oubli. Je m'en veux vraiment, parce que je savais que ton anniversaire approchait et j'y pensais encore le 6 au soir. Malheureusement, hier, j'ai été pris par énormément de choses du matin jusqu'au soir et j'ai complètement perdu le fil. Je sais que cela n'excuse pas mon oubli, mais je tenais à ce que tu saches que je regrette sincèrement de ne pas avoir été au rendez-vous pour cette journée si spéciale.</p>
+      <p>Je prie le Seigneur de t'accorder une excellente santé, de te protéger et de t'accompagner dans tout ce que tu entreprends. Je lui confie particulièrement tes études, ton avenir et tes ambitions. Qu'il te guide, t'oriente vers les bonnes opportunités et te permette d'atteindre tous tes objectifs.</p>
+      <p>Au-delà de tes réussites académiques et professionnelles, je te souhaite de grandir, de t'épanouir et de devenir une personne dont tu seras profondément fière. Je crois énormément en toi et je suis convaincu que tu accompliras de grandes choses. Tu es notre fierté et je te souhaite une vie aussi belle et grandiose que les rêves que tu portes.</p>
+      <p>Encore toutes mes excuses pour cet oubli. Je te souhaite un merveilleux anniversaire, ma petite sœur. Que cette nouvelle année de vie soit remplie de grâces, de belles surprises et de grandes victoires. ❤️</p>
+      <p class="sheet__sign">Ton grand frère</p>
+    </article>
+  </div>
 
   <script src="js/main.js"></script>
 </body>
