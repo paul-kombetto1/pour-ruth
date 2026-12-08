@@ -216,6 +216,7 @@
       s.p = -1;
     }
     docLen = Math.max(1, document.documentElement.scrollHeight - vh);
+    if (typeof relayoutLanterns === "function") relayoutLanterns();
   }
 
   const handlers = {
@@ -325,21 +326,87 @@
      --------------------------------------------------------- */
   const released = new Set();
   const light = $("#prayerLight");
+  const prayersSec = $("#s-prieres"), lanternSky = $("#lanternSky");
+  // Distance de montée calculée sur la mise en page (sans les transformations en cours)
+  function setRise(l) {
+    const b = $(".lantern__body", l);
+    const from = l.offsetTop + b.offsetTop + b.offsetHeight / 2;
+    const to = lanternSky.offsetTop + lanternSky.offsetHeight / 2;
+    l.style.setProperty("--rise", `${Math.round(to - from)}px`);
+  }
+  function relayoutLanterns() { $$(".lantern.up").forEach(setRise); }
   $$(".lantern").forEach((l) => {
     l.addEventListener("click", () => {
       const w = l.dataset.wish;
       if (released.has(w)) return;
       released.add(w);
+      // La scène tient sur un écran : on la cale entièrement à l'écran
+      const sr = prayersSec.getBoundingClientRect();
+      if (Math.abs(sr.top) > 6 && !PREVIEW) prayersSec.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+      // La lanterne monte jusqu'à la zone « ciel », juste au-dessus des prières
+      const body_ = $(".lantern__body", l).getBoundingClientRect();
+      setRise(l);
       l.classList.add("up");
+      l.addEventListener("animationend", (e) => { if (e.animationName === "rise") l.classList.add("landed"); });
       // la lumière de la scène prend la couleur de cette lanterne
       light.classList.remove("on");
       requestAnimationFrame(() => { light.style.setProperty("--glow", l.dataset.glow); light.classList.add("on"); });
-      const r = l.getBoundingClientRect();
-      burst(r.left + r.width / 2, r.top + 30, 18, 1.6);
-      setTimeout(() => $(`.prayers li[data-wish="${w}"]`).classList.add("on"), 300);
-      if (released.size === 3) $("#lanternHint").style.opacity = 0;
+      burst(body_.left + body_.width / 2, body_.top + 30, 18, 1.6);
+      // sa prière apparaît juste sous elle, entre elle et les lanternes restantes
+      $$(".prayers li.latest").forEach((li) => li.classList.remove("latest"));
+      const li = $(`.prayers li[data-wish="${w}"]`);
+      setTimeout(() => li.classList.add("on", "latest"), PREVIEW ? 0 : 900);
+      if (released.size === 3) { $("#lanternHint").style.opacity = 0; setTimeout(scheduleNudge, 1500); }
     });
   });
+
+  /* ---------------------------------------------------------
+     Compte des années : 1 → 20
+     --------------------------------------------------------- */
+  const counter = $("#counter"), counterNum = $("#counterNum"), ring = $("#counterRing");
+  const ticks = [], yrs = [];
+  ring.appendChild(el("circle", { class: "halo", r: 97 }));
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2 - Math.PI / 2 + Math.PI / 20;
+    const c = Math.cos(a), s = Math.sin(a);
+    const t = el("line", { class: "tick", x1: (c * 88).toFixed(2), y1: (s * 88).toFixed(2), x2: (c * 104).toFixed(2), y2: (s * 104).toFixed(2) });
+    const y = el("text", { class: "yr", x: (c * 115).toFixed(2), y: (s * 115).toFixed(2) });
+    y.textContent = i + 1;
+    ring.appendChild(t); ring.appendChild(y); ticks.push(t); yrs.push(y);
+  }
+  let counting = false, counted = false;
+  function setYear(n, animate = true) {
+    counterNum.textContent = n;
+    if (n > 0) { ticks[n - 1].classList.add("lit"); yrs[n - 1].classList.add("lit"); }
+    if (animate && counterNum.animate && !reduced) counterNum.animate([{ transform: "scale(.72)", opacity: .25 }, { transform: "scale(1.06)", opacity: 1, offset: .6 }, { transform: "scale(1)", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.22,.8,.24,1)" });
+  }
+  function finishCount() {
+    counter.classList.add("done");
+    counting = false;
+    const r = counter.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 110, 6);
+    setTimeout(() => burst(r.left + r.width / 2, r.top + r.height / 2, 50, 3.5), 350);
+    setTimeout(scheduleNudge, 1200);
+  }
+  function runCount() {
+    if (counted) return;
+    counted = counting = true;
+    hideNudge();
+    // rapide au début, puis les dernières années ralentissent : 18… 19… 20.
+    const delays = [];
+    for (let n = 1; n <= 20; n++) delays.push(n <= 14 ? 140 : [210, 260, 330, 430, 580, 820][n - 15]);
+    let n = 0;
+    const step = () => {
+      n++;
+      setYear(n);
+      if (n === 20) { finishCount(); return; }
+      setTimeout(step, delays[n]);
+    };
+    setTimeout(step, 350);
+  }
+  new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) runCount(); });
+  }, { threshold: .6 }).observe(counter);
 
   /* ---------------------------------------------------------
      Lettre
@@ -356,6 +423,30 @@
     setTimeout(() => { letter.classList.add("reading"); sheet.scrollTop = 0; sheet.focus({ preventScroll: true }); }, 1400);
   });
   const closeLetter = () => { letter.classList.remove("show"); letter.setAttribute("aria-hidden", "true"); body.classList.remove("locked"); };
+
+  /* ---------------------------------------------------------
+     Indication « Fais défiler » : revient dès qu'on ne bouge plus
+     --------------------------------------------------------- */
+  const nudge = $("#nudge");
+  const candleZoneEl = $("#candleZone");
+  const seen = new Map();
+  const visIO = new IntersectionObserver((entries) => entries.forEach((e) => seen.set(e.target, e.isIntersecting)), { threshold: .35 });
+  visIO.observe(candleZoneEl); visIO.observe(prayersSec);
+  let idleT = 0;
+  function hideNudge() { nudge.classList.remove("show"); clearTimeout(idleT); }
+  function scheduleNudge() { hideNudge(); idleT = setTimeout(maybeNudge, 2000); }
+  function maybeNudge() {
+    if (!started || counting || letter.classList.contains("show")) return;
+    const y = scrollY;
+    if (y < 60 || y > docLen - 60) return; // tout en haut, l'indication de la scène 1 suffit ; tout en bas, c'est fini
+    // si une action est attendue à l'écran (bougie, lanternes), son propre conseil suffit
+    if (seen.get(candleZoneEl) && !candle.classList.contains("lit")) return;
+    if (seen.get(prayersSec) && released.size < 3) return;
+    nudge.classList.add("show");
+  }
+  if (!(PREVIEW && params.has("nudge"))) addEventListener("scroll", scheduleNudge, { passive: true });
+  candle.addEventListener("click", () => setTimeout(scheduleNudge, 1200));
+  $("#closeLetter").addEventListener("click", scheduleNudge);
   $("#closeLetter").addEventListener("click", closeLetter);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && letter.classList.contains("show")) closeLetter(); });
   $("#replay").addEventListener("click", () => scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }));
@@ -366,9 +457,11 @@
   if (PREVIEW) {
     document.documentElement.classList.add("preview");
     intro.remove(); body.classList.remove("locked");
+    counted = true; for (let n = 1; n <= 20; n++) setYear(n, false); counter.classList.add("done");
+    if (params.has("nudge")) { started = true; nudge.classList.add("show"); }
     $$(".reveal, .portrait").forEach((n) => n.classList.add("in"));
     candle.click();
-    $$(".lantern").forEach((l) => l.click());
+    $$(".lantern").slice(0, params.has("lanterns") ? +params.get("lanterns") : 3).forEach((l) => l.click());
     if (params.get("preview") === "letter") { $("#openLetter").click(); envelope.classList.add("open", "gone"); letter.classList.add("reading"); }
     if (params.get("preview") === "envelope") { $("#openLetter").click(); envelope.classList.add("open"); }  }
 

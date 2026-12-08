@@ -24,6 +24,12 @@
   <canvas id="particles" aria-hidden="true"></canvas>
   <div class="progress" aria-hidden="true"><span></span></div>
 
+  <!-- Indication « continue » : réapparaît quand on ne bouge plus -->
+  <div class="nudge" id="nudge" aria-hidden="true">
+    <span class="nudge__text">Fais défiler</span>
+    <span class="nudge__arrow"></span>
+  </div>
+
   <audio id="music" src="assets/audio/musique.mp3" preload="auto" loop playsinline></audio>
 
   <!-- ============ INTRO ============ -->
@@ -122,9 +128,14 @@
     <!-- ============ IV. MES PRIÈRES ============ -->
     <section class="scene scene--prayers" id="s-prieres" data-phase="dawn">
       <span class="prayer-light" id="prayerLight" aria-hidden="true"></span>
-      <p class="chapter reveal"><span>IV</span>Mes prières</p>
-      <h2 class="title reveal">Je prie le Seigneur pour toi.</h2>
-      <p class="hint reveal" id="lanternHint">Touche chaque lanterne pour la laisser s'envoler</p>
+      <div class="prayers-head">
+        <p class="chapter reveal"><span>IV</span>Mes prières</p>
+        <h2 class="title reveal">Je prie le Seigneur pour toi.</h2>
+        <p class="hint reveal" id="lanternHint">Touche chaque lanterne pour la laisser s'envoler</p>
+      </div>
+
+      <!-- Zone où les lanternes libérées viennent se poser -->
+      <div class="lantern-sky" id="lanternSky" aria-hidden="true"></div>
 
       <ul class="prayers" aria-live="polite">
         <li data-wish="0" style="--c:#ffd27a">Qu'il t'accorde une <em>excellente santé.</em></li>
@@ -171,9 +182,23 @@
       </div>
     </section>
 
-    <!-- ============ VII. TOI ============ -->
+    <!-- ============ VII. VINGT ANS ============ -->
+    <section class="scene scene--vingt" id="s-vingt" data-phase="rose">
+      <p class="chapter reveal"><span>VII</span>Vingt ans</p>
+      <p class="counter__intro reveal">Une année après l'autre…</p>
+      <div class="counter" id="counter" role="img" aria-label="Compte de 1 à 20">
+        <svg class="counter__ring" id="counterRing" viewBox="-120 -120 240 240" aria-hidden="true"></svg>
+        <div class="counter__center">
+          <span class="counter__num" id="counterNum">0</span>
+          <span class="counter__unit" id="counterUnit">ans</span>
+        </div>
+      </div>
+      <p class="counter__caption" id="counterCaption">Vingt ans déjà, <em>ma petite sœur.</em></p>
+    </section>
+
+    <!-- ============ VIII. TOI ============ -->
     <section class="scene scene--photo" id="s-toi" data-phase="rose">
-      <p class="chapter reveal"><span>VII</span>Toi</p>
+      <p class="chapter reveal"><span>VIII</span>Toi</p>
       <div class="portrait" id="portrait">
         <span class="portrait__twenty" aria-hidden="true">20</span>
         <span class="portrait__glow" aria-hidden="true"></span>
@@ -190,7 +215,7 @@
     <!-- ============ VIII. CE QUE JE CROIS ============ -->
     <section class="scrolly" id="s-crois" data-phase="gold" style="--h:230">
       <div class="sticky">
-        <p class="chapter"><span>VIII</span>Ce que je crois</p>
+        <p class="chapter"><span>IX</span>Ce que je crois</p>
         <div class="stack stack--kinetic">
           <p class="kin" data-at=".03" data-out=".22">Je crois <em>énormément</em> en toi.</p>
           <p class="kin" data-at=".24" data-out=".44">Je suis convaincu que tu accompliras <em>de grandes choses.</em></p>
@@ -202,7 +227,7 @@
 
     <!-- ============ IX. FINALE ============ -->
     <section class="scene scene--finale" id="s-finale" data-phase="gold">
-      <p class="chapter reveal"><span>IX</span>Pour toujours</p>
+      <p class="chapter reveal"><span>X</span>Pour toujours</p>
       <p class="lead reveal">Si tu ne dois retenir que trois choses…</p>
 
       <div class="three">

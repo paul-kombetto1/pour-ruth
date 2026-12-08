@@ -184,17 +184,27 @@ body[data-phase="gold"]  .l-gold { opacity: 1; }
 .candle-zone.lit #candleHint { opacity: 0; }
 
 /* Prières : chaque lanterne a sa propre lumière */
-.scene--prayers { justify-content: flex-start; padding-top: 5rem; min-height: 110vh; min-height: 110svh; overflow: hidden; }
+/* La scène tient sur un écran : en haut le titre, puis la zone où montent
+   les lanternes, juste dessous leurs prières, et en bas les lanternes restantes. */
+.scene--prayers {
+  justify-content: space-between; gap: 0; overflow: hidden;
+  height: 100vh; height: 100svh; min-height: 560px;
+  padding: max(3.2rem, env(safe-area-inset-top)) var(--pad) max(1.6rem, env(safe-area-inset-bottom));
+}
+.prayers-head { display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+.lantern-sky { width: 100%; height: clamp(70px, 13svh, 120px); flex-shrink: 0; }
 .prayer-light {
   position: absolute; inset: 0; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .8s ease;
   background: radial-gradient(90% 60% at 50% 45%, rgba(var(--glow, 255, 196, 90), .32), transparent 70%);
 }
 .prayer-light.on { opacity: 1; }
-.prayers { position: relative; z-index: 2; list-style: none; display: flex; flex-direction: column; gap: .8rem; min-height: 8rem; }
-.prayers li { font-family: var(--serif); font-size: clamp(1.2rem, 5vw, 1.8rem); line-height: 1.3; opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s var(--ease); max-height: 0; overflow: hidden; }
+.prayers { position: relative; z-index: 2; list-style: none; display: flex; flex-direction: column; justify-content: flex-start; gap: .7rem; flex: 1; width: 100%; max-width: 30rem; padding: .6rem 0; }
+.prayers li { font-family: var(--serif); font-size: clamp(1.15rem, 4.8vw, 1.75rem); line-height: 1.28; opacity: 0; transform: translateY(-10px); transition: opacity .6s ease, transform .6s var(--ease), max-height .5s ease; max-height: 0; overflow: hidden; }
 .prayers li.on { max-height: 6rem; }
+.prayers li.latest { font-size: clamp(1.3rem, 5.6vw, 2rem); }
+.prayers li:not(.latest) { color: var(--ivory-soft); }
 .prayers li em { color: var(--c); }
-.lanterns { display: flex; justify-content: center; gap: clamp(1rem, 8vw, 3rem); margin-top: auto; padding-top: 3rem; }
+.lanterns { display: flex; justify-content: center; gap: clamp(1rem, 8vw, 3rem); flex-shrink: 0; padding-top: 1rem; }
 .lantern { position: relative; display: flex; flex-direction: column; align-items: center; gap: .8rem; min-width: 64px; }
 .lantern__body {
   position: relative; width: 50px; height: 64px; border-radius: 40% 40% 30% 30% / 30% 30% 40% 40%;
@@ -205,8 +215,39 @@ body[data-phase="gold"]  .l-gold { opacity: 1; }
 .lantern__body::before { content: ""; position: absolute; left: 50%; bottom: -5px; width: 22px; height: 6px; margin-left: -11px; border-radius: 3px; background: var(--c3); }
 .lantern__body::after { content: ""; position: absolute; left: 50%; bottom: 6px; width: 10px; height: 12px; margin-left: -5px; border-radius: 50%; background: #fff; opacity: .85; }
 .lantern__label { font-size: .64rem; letter-spacing: .18em; text-transform: uppercase; color: var(--c); transition: opacity .4s; white-space: nowrap; }
-.lantern.up { pointer-events: none; animation: rise 4.5s cubic-bezier(.4, 0, .3, 1) forwards; }
+.lantern.up { pointer-events: none; z-index: 3; animation: rise 1.8s cubic-bezier(.4, 0, .25, 1) forwards; }
 .lantern.up .lantern__label { opacity: 0; }
+.lantern.up.landed { animation: none; transform: translate(0, var(--rise)) scale(.72); }
+
+/* Compte des années */
+.scene--vingt { gap: 1.2rem; }
+.counter__intro { font-family: var(--serif); font-style: italic; font-size: clamp(1.15rem, 4.6vw, 1.5rem); color: var(--ivory-soft); }
+.counter { position: relative; width: min(72vw, 46svh, 340px); aspect-ratio: 1; display: grid; place-items: center; }
+.counter__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.counter__ring .tick { stroke: rgba(246, 238, 227, .18); stroke-width: 2.4; stroke-linecap: round; transition: stroke .25s ease; }
+.counter__ring .tick.lit { stroke: var(--gold); }
+.counter__ring .halo { fill: none; stroke: rgba(232, 199, 143, .0); stroke-width: 10; transition: stroke 1s ease; }
+.counter.done .counter__ring .halo { stroke: rgba(232, 199, 143, .16); }
+.counter__ring .yr { fill: var(--ivory-faint); font-family: var(--sans); font-size: 7.5px; text-anchor: middle; dominant-baseline: middle; opacity: 0; transition: opacity .3s; }
+.counter__ring .yr.lit { opacity: 1; }
+.counter__center { position: relative; display: flex; flex-direction: column; align-items: center; }
+.counter__num { font-family: var(--serif); font-weight: 500; font-size: clamp(5.5rem, 30vw, 9.5rem); line-height: 1; color: var(--ivory); font-variant-numeric: lining-nums tabular-nums; transition: color .6s ease; }
+.counter.done .counter__num { color: var(--gold); }
+.counter__unit { font-size: .76rem; letter-spacing: .4em; text-transform: uppercase; color: var(--ivory-faint); padding-left: .4em; opacity: 0; transition: opacity .6s ease; }
+.counter.done .counter__unit { opacity: 1; }
+.counter__caption { font-family: var(--serif); font-size: clamp(1.5rem, 6.4vw, 2.4rem); opacity: 0; transform: translateY(14px); transition: opacity .8s ease .3s, transform .8s var(--ease) .3s; }
+.counter.done ~ .counter__caption { opacity: 1; transform: none; }
+
+/* Indication « continue » */
+.nudge {
+  position: fixed; left: 50%; bottom: max(1.1rem, env(safe-area-inset-bottom)); z-index: 30;
+  display: flex; flex-direction: column; align-items: center; gap: .35rem; transform: translate(-50%, 8px);
+  padding: .5rem .9rem .6rem; border-radius: 999px; background: rgba(11, 7, 16, .55);
+  font-size: .64rem; letter-spacing: .24em; text-transform: uppercase; color: var(--ivory-soft);
+  opacity: 0; pointer-events: none; transition: opacity .5s ease, transform .5s var(--ease);
+}
+.nudge.show { opacity: 1; transform: translate(-50%, 0); }
+.nudge__arrow { width: 10px; height: 10px; border-right: 1.5px solid var(--gold); border-bottom: 1.5px solid var(--gold); transform: rotate(45deg); animation: nudge 1.4s ease-in-out infinite; }
 
 /* Constellation */
 .constellation { width: min(84vw, 46svh, 420px); overflow: visible; flex-shrink: 1; }
@@ -352,9 +393,11 @@ body[data-phase="gold"]  .l-gold { opacity: 1; }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 @keyframes rise {
   0% { transform: translate(0, 0) scale(1); }
-  35% { transform: translate(calc(var(--sway) * 12px), -20vh) scale(.88); }
-  100% { transform: translate(calc(var(--sway) * 6px), -66vh) scale(.42); opacity: .5; }
+  45% { transform: translate(calc(var(--sway) * 10px), calc(var(--rise, -300px) * .55)) scale(.85); }
+  100% { transform: translate(0, var(--rise, -300px)) scale(.72); }
 }
+@keyframes nudge { 0%, 100% { transform: translateY(-2px) rotate(45deg); opacity: .5; } 50% { transform: translateY(4px) rotate(45deg); opacity: 1; } }
+@keyframes pop { 0% { transform: scale(.7); opacity: .2; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes sheen { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 @keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.1); } }
 
