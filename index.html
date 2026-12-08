@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Une petite surprise pour toi…</title>
+  <title>Quelque chose pour toi…</title>
   <meta name="description" content="Certaines personnes méritent bien plus qu'un simple message.">
   <meta name="theme-color" content="#0b0710">
-  <meta property="og:title" content="Une petite surprise pour toi…">
+  <meta property="og:title" content="Quelque chose pour toi…">
   <meta property="og:description" content="Certaines personnes méritent bien plus qu'un simple message.">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,14 +30,21 @@
     <span class="nudge__arrow"></span>
   </div>
 
+  <!-- Deux musiques : l'une accueille, l'autre accompagne l'histoire -->
+  <audio id="musicIntro" src="assets/audio/intro.mp3" preload="auto" loop playsinline></audio>
   <audio id="music" src="assets/audio/musique.mp3" preload="auto" loop playsinline></audio>
 
   <!-- ============ INTRO ============ -->
-  <section class="intro" id="intro">
+  <section class="intro pending" id="intro">
+    <!-- Affiché seulement si le navigateur bloque la musique avant un premier toucher -->
+    <div class="intro__tap" aria-hidden="true">
+      <span class="intro__tap-dot"></span>
+      <span>Touche l'écran</span>
+    </div>
     <div class="intro__inner">
-      <p class="eyebrow intro__eyebrow">Pour Saba Ruth</p>
+      <p class="eyebrow intro__eyebrow">Pour Ruth</p>
       <p class="intro__line" style="--d:.15s">Certaines personnes méritent bien plus qu'un simple message.</p>
-      <p class="intro__line intro__line--em" style="--d:.8s">Cette petite surprise est pour toi…</p>
+      <p class="intro__line intro__line--em" style="--d:.8s">Voici quelque chose pour toi…</p>
       <button class="intro__btn" id="startBtn" style="--d:1.3s">
         <span class="intro__btn-ring"></span>
         <span class="intro__btn-label">Ouvrir</span>
@@ -121,7 +128,7 @@
           <span class="candle__wax"></span>
         </button>
         <p class="hint" id="candleHint">Touche la mèche</p>
-        <p class="line-r candle-after">Cette flamme est pour toi, Saba.</p>
+        <p class="line-r candle-after">Cette flamme est pour toi, Ruth.</p>
       </div>
     </section>
 
@@ -204,11 +211,11 @@
         <span class="portrait__glow" aria-hidden="true"></span>
         <span class="portrait__outline" aria-hidden="true"></span>
         <div class="portrait__frame">
-          <img src="assets/images/saba.jpg" alt="Saba Ruth" width="715" height="715" decoding="async">
+          <img src="assets/images/saba.jpg" alt="Ruth" width="715" height="715" decoding="async">
           <span class="portrait__sheen" aria-hidden="true"></span>
         </div>
       </div>
-      <h2 class="name reveal">Saba Ruth</h2>
+      <h2 class="name reveal">Ruth</h2>
       <p class="dates reveal">7 décembre · <em>vingt ans</em></p>
     </section>
 
@@ -255,7 +262,7 @@
 
       <div class="final reveal" id="final">
         <h2 class="final__title">Joyeux anniversaire,<br><em>ma petite sœur adorée.</em> <span class="heart">❤️</span></h2>
-        <p class="final__name">Saba Ruth · 20 ans</p>
+        <p class="final__name">Ruth · 20 ans</p>
       </div>
 
       <div class="actions reveal">
@@ -264,7 +271,7 @@
       </div>
 
       <footer class="credits">
-        Musique : « Touching Moments Two - Higher », Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>)<br>
+        Musiques : « Gymnopedie No 1 » (Erik Satie) et « Touching Moments Two - Higher », Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>)<br>
         Licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons : By Attribution 4.0</a>
       </footer>
     </section>

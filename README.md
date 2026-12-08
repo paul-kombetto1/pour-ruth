@@ -1,4 +1,4 @@
-# Pour Saba Ruth — 20 ans
+# Pour Ruth — 20 ans
 
 Une petite expérience narrative : de la nuit du 6 décembre à la lumière de ses vingt ans.
 
@@ -8,7 +8,7 @@ En ligne : https://paul-kombetto1.github.io/anniversaire/
 
 | | Chapitre | Ce qui se passe |
 |---|---|---|
-| — | Intro | « Certaines personnes méritent bien plus qu'un simple message… » — le bouton lance la musique |
+| — | Intro | Musique d'accueil (Gymnopédie No 1), « Certaines personnes méritent bien plus qu'un simple message… » — « Ouvrir » passe à la musique de l'histoire |
 | I | Le 6 au soir | La carte du 6 se retourne sur le 7 ; un soleil traverse la journée, du matin au soir |
 | II | Le fil | Un fil doré se dessine au défilement… puis se rompt |
 | III | Pardon | Les excuses, puis une bougie à allumer d'un toucher |
@@ -26,7 +26,7 @@ index.html            Contenu et scènes
 css/style.css         Direction artistique et animations
 js/main.js            Musique, défilement, particules, interactions
 assets/images/        Photographie (originale, non retouchée)
-assets/audio/         Musique
+assets/audio/         intro.mp3 (accueil), musique.mp3 (histoire)
 ```
 
 ## Tests
@@ -36,5 +36,5 @@ assets/audio/         Musique
 
 ## Crédits
 
-Musique : « Touching Moments Two - Higher », Kevin MacLeod (incompetech.com) —
+Musiques : « Gymnopedie No 1 » (Erik Satie) et « Touching Moments Two - Higher », Kevin MacLeod (incompetech.com) —
 Licensed under Creative Commons: By Attribution 4.0 — https://creativecommons.org/licenses/by/4.0/

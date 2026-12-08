@@ -16,23 +16,37 @@
   /* ---------------------------------------------------------
      Musique : démarre à l'ouverture, sans réglage
      --------------------------------------------------------- */
+  // Deux musiques : « intro » accueille, « audio » accompagne l'histoire après « Ouvrir »
+  const introAudio = $("#musicIntro");
   const audio = $("#music");
-  audio.volume = 1;
-  let musicOn = false;
-  function playMusic() {
-    const p = audio.play();
-    musicOn = true;
-    if (p && p.catch) p.catch(() => { musicOn = false; armRetry(); });
+  introAudio.volume = 1; audio.volume = 1;
+  let current = null; // la musique qui doit être en train de jouer
+
+  function play(track) {
+    current = track;
+    const p = track.play();
+    if (p && p.catch) p.catch(() => armRetry(track));
+    return p;
   }
   // Si le navigateur a refusé la lecture, on réessaie au prochain toucher
-  function armRetry() {
-    const retry = () => { if (!musicOn) playMusic(); };
+  function armRetry(track) {
+    const retry = () => { if (current === track && track.paused) play(track); };
     ["pointerdown", "touchend", "keydown"].forEach((ev) => addEventListener(ev, retry, { once: true, passive: true }));
+  }
+  // Fondu de sortie (sur iPhone le volume n'est pas réglable : la musique s'arrête simplement à la fin du fondu)
+  function fadeOut(track, ms) {
+    const v0 = track.volume, t0 = performance.now();
+    const stepFade = (now) => {
+      const k = clamp((now - t0) / ms);
+      try { track.volume = v0 * (1 - k); } catch (e) {}
+      if (k < 1) requestAnimationFrame(stepFade); else { track.pause(); track.volume = 1; }
+    };
+    requestAnimationFrame(stepFade);
   }
   // Pause quand l'appli passe en arrière-plan, reprise au retour
   document.addEventListener("visibilitychange", () => {
-    if (!musicOn) return;
-    if (document.hidden) audio.pause(); else audio.play().catch(() => {});
+    if (!current) return;
+    if (document.hidden) current.pause(); else current.play().catch(() => {});
   });
 
   /* ---------------------------------------------------------
@@ -98,10 +112,31 @@
      --------------------------------------------------------- */
   const intro = $("#intro");
   let started = false;
+
+  // 1) Musique d'accueil : on tente de la lancer dès l'ouverture du lien.
+  //    Si le navigateur l'interdit (cas habituel sur téléphone), un premier toucher la lance.
+  let revealed = false;
+  function revealIntro() { revealed = true; intro.classList.remove("pending", "waiting"); }
+  function unlockIntro() {
+    if (!intro.classList.contains("waiting")) return;
+    play(introAudio);
+    revealIntro();
+  }
+  if (!PREVIEW) {
+    let blocked = false;
+    const p = play(introAudio);
+    if (p && p.catch) p.catch(() => { blocked = true; if (!revealed) { intro.classList.remove("pending"); intro.classList.add("waiting"); } });
+    // un refus arrive presque aussitôt ; sans refus, on montre le texte (la musique démarre dès qu'elle est chargée)
+    setTimeout(() => { if (!blocked) revealIntro(); }, 600);
+  }
+  intro.addEventListener("pointerdown", unlockIntro);
+
+  // 2) « Ouvrir » : la musique d'accueil s'efface, la musique de l'histoire commence
   function start() {
     if (started) return;
     started = true;
-    playMusic();
+    fadeOut(introAudio, 1200);
+    play(audio);
     const r = $("#startBtn").getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, 60, 4);
     intro.classList.add("gone");
@@ -109,8 +144,7 @@
     scrollTo(0, 0);
     setTimeout(() => intro.remove(), 800);
   }
-  // Toute la page d'intro est cliquable, pas seulement le bouton
-  intro.addEventListener("click", start);
+  $("#startBtn").addEventListener("click", (e) => { e.stopPropagation(); if (!intro.classList.contains("waiting")) start(); });
 
   /* ---------------------------------------------------------
      Visuels générés

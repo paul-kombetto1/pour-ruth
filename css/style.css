@@ -65,6 +65,17 @@ body[data-phase="gold"]  .l-gold { opacity: 1; }
   transition: opacity .7s ease, visibility .7s;
 }
 .intro.gone { opacity: 0; visibility: hidden; }
+/* Tant que la musique d'accueil n'a pas démarré, le texte attend */
+.intro.pending .intro__inner > *, .intro.waiting .intro__inner > * { animation-play-state: paused; }
+.intro.waiting .intro__inner { visibility: hidden; }
+.intro__tap {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2rem;
+  font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; color: var(--ivory-soft);
+  opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility .5s;
+}
+.intro.waiting .intro__tap { opacity: 1; visibility: visible; }
+.intro__tap-dot { position: relative; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 24px rgba(232, 199, 143, .8); }
+.intro__tap-dot::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 1px solid var(--gold); animation: ring 2s ease-out infinite; }
 .intro__inner { width: 100%; max-width: 34rem; display: flex; flex-direction: column; align-items: center; gap: 1.3rem; }
 .intro__eyebrow { animation: fadeUp .7s var(--ease) both; }
 .intro__line { font-family: var(--serif); font-size: clamp(1.45rem, 6vw, 2.3rem); line-height: 1.3; animation: fadeUp .9s var(--ease) var(--d) both; }
