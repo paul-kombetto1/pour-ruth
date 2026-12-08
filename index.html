@@ -22,37 +22,28 @@
     <i class="l-night"></i><i class="l-ember"></i><i class="l-dawn"></i><i class="l-rose"></i><i class="l-gold"></i>
   </div>
   <canvas id="particles" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
   <div class="progress" aria-hidden="true"><span></span></div>
 
-  <audio id="music" src="assets/audio/musique.mp3" preload="none" loop></audio>
-
-  <!-- Contrôle du son -->
-  <div class="sound" id="sound" hidden>
-    <button class="sound__toggle" id="soundToggle" aria-label="Couper la musique" aria-pressed="true">
-      <span class="eq"><i></i><i></i><i></i><i></i></span>
-    </button>
-    <input class="sound__vol" id="soundVol" type="range" min="0" max="100" value="60" aria-label="Volume de la musique">
-  </div>
+  <audio id="music" src="assets/audio/musique.mp3" preload="auto" loop playsinline></audio>
 
   <!-- ============ INTRO ============ -->
   <section class="intro" id="intro">
     <div class="intro__inner">
       <p class="eyebrow intro__eyebrow">Pour Saba Ruth</p>
-      <p class="intro__line" style="--d:.6s">Certaines personnes méritent bien plus qu'un simple message.</p>
-      <p class="intro__line intro__line--em" style="--d:2.6s">Cette petite surprise est pour toi…</p>
-      <button class="intro__btn" id="startBtn" style="--d:4.2s">
+      <p class="intro__line" style="--d:.15s">Certaines personnes méritent bien plus qu'un simple message.</p>
+      <p class="intro__line intro__line--em" style="--d:.8s">Cette petite surprise est pour toi…</p>
+      <button class="intro__btn" id="startBtn" style="--d:1.3s">
         <span class="intro__btn-ring"></span>
         <span class="intro__btn-label">Ouvrir</span>
       </button>
-      <p class="intro__hint" style="--d:5s">Monte un peu le son ♪</p>
+      <p class="intro__hint" style="--d:1.6s">Avec le son ♪</p>
     </div>
   </section>
 
   <main id="story">
 
     <!-- ============ I. LE 6 AU SOIR ============ -->
-    <section class="scrolly" id="s-soir" data-phase="night" style="--h:280">
+    <section class="scrolly" id="s-soir" data-phase="night" style="--h:190">
       <div class="sticky">
         <p class="chapter"><span>I</span>Le 6 au soir</p>
 
@@ -73,7 +64,7 @@
 
         <svg class="dayarc" viewBox="0 0 300 120" aria-hidden="true" data-at=".52">
           <path id="arcPath" d="M20 105 Q150 -20 280 105" fill="none"/>
-          <circle id="arcSun" r="6" cx="20" cy="105"/>
+          <g id="arcSun" transform="translate(20 105)"><circle class="sun-glow" r="14"/><circle class="sun" r="6"/></g>
           <text x="20" y="118" text-anchor="middle">matin</text>
           <text x="280" y="118" text-anchor="middle">soir</text>
         </svg>
@@ -90,7 +81,7 @@
     </section>
 
     <!-- ============ II. LE FIL ============ -->
-    <section class="scrolly" id="s-fil" data-phase="night" style="--h:240">
+    <section class="scrolly" id="s-fil" data-phase="night" style="--h:160">
       <div class="sticky">
         <p class="chapter"><span>II</span>Le fil</p>
         <svg class="thread" id="thread" viewBox="0 0 400 220" aria-hidden="true">
@@ -130,25 +121,26 @@
 
     <!-- ============ IV. MES PRIÈRES ============ -->
     <section class="scene scene--prayers" id="s-prieres" data-phase="dawn">
+      <span class="prayer-light" id="prayerLight" aria-hidden="true"></span>
       <p class="chapter reveal"><span>IV</span>Mes prières</p>
       <h2 class="title reveal">Je prie le Seigneur pour toi.</h2>
       <p class="hint reveal" id="lanternHint">Touche chaque lanterne pour la laisser s'envoler</p>
 
       <ul class="prayers" aria-live="polite">
-        <li data-wish="0">Qu'il t'accorde une <em>excellente santé.</em></li>
-        <li data-wish="1">Qu'il te <em>protège.</em></li>
-        <li data-wish="2">Qu'il t'accompagne dans <em>tout ce que tu entreprends.</em></li>
+        <li data-wish="0" style="--c:#ffd27a">Qu'il t'accorde une <em>excellente santé.</em></li>
+        <li data-wish="1" style="--c:#ffa3b8">Qu'il te <em>protège.</em></li>
+        <li data-wish="2" style="--c:#b3c2ff">Qu'il t'accompagne dans <em>tout ce que tu entreprends.</em></li>
       </ul>
 
       <div class="lanterns reveal">
-        <button class="lantern" data-wish="0" style="--sway:-1"><span class="lantern__body"></span><span class="lantern__label">Ta santé</span></button>
-        <button class="lantern" data-wish="1" style="--sway:1"><span class="lantern__body"></span><span class="lantern__label">Ta protection</span></button>
-        <button class="lantern" data-wish="2" style="--sway:-1"><span class="lantern__body"></span><span class="lantern__label">Tes projets</span></button>
+        <button class="lantern" data-wish="0" data-glow="255,196,90" style="--sway:-1;--c:#ffd27a;--c2:#e0902e;--c3:#8a4a14"><span class="lantern__body"></span><span class="lantern__label">Ta santé</span></button>
+        <button class="lantern" data-wish="1" data-glow="255,120,150" style="--sway:1;--c:#ffc2cf;--c2:#e8607e;--c3:#7a1f3a"><span class="lantern__body"></span><span class="lantern__label">Ta protection</span></button>
+        <button class="lantern" data-wish="2" data-glow="140,160,255" style="--sway:-1;--c:#dbe2ff;--c2:#7f8ef0;--c3:#2e2f7a"><span class="lantern__body"></span><span class="lantern__label">Tes projets</span></button>
       </div>
     </section>
 
     <!-- ============ V. TON CHEMIN ============ -->
-    <section class="scrolly" id="s-chemin" data-phase="dawn" style="--h:300">
+    <section class="scrolly" id="s-chemin" data-phase="dawn" style="--h:200">
       <div class="sticky">
         <p class="chapter"><span>V</span>Ton chemin</p>
         <svg class="constellation" id="constellation" viewBox="0 0 360 360" aria-hidden="true">
@@ -166,7 +158,7 @@
     </section>
 
     <!-- ============ VI. GRANDIR ============ -->
-    <section class="scrolly" id="s-grandir" data-phase="rose" style="--h:260">
+    <section class="scrolly" id="s-grandir" data-phase="rose" style="--h:180">
       <div class="sticky">
         <p class="chapter"><span>VI</span>Grandir</p>
         <svg class="bloom" id="bloom" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
@@ -196,7 +188,7 @@
     </section>
 
     <!-- ============ VIII. CE QUE JE CROIS ============ -->
-    <section class="scrolly" id="s-crois" data-phase="gold" style="--h:340">
+    <section class="scrolly" id="s-crois" data-phase="gold" style="--h:230">
       <div class="sticky">
         <p class="chapter"><span>VIII</span>Ce que je crois</p>
         <div class="stack stack--kinetic">

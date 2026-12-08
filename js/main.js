@@ -14,164 +14,111 @@
   const body = document.body;
 
   /* ---------------------------------------------------------
-     Musique (Web Audio pour un vrai contrôle du volume sur iOS)
+     Musique : démarre à l'ouverture, sans réglage
      --------------------------------------------------------- */
   const audio = $("#music");
-  const sound = $("#sound");
-  const toggle = $("#soundToggle");
-  const vol = $("#soundVol");
-  let actx = null, gain = null, playing = false, wantPlay = false;
-  let volume = vol.value / 100;
-
-  function setupAudioGraph() {
-    if (actx) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      actx = new AC();
-      const src = actx.createMediaElementSource(audio);
-      gain = actx.createGain();
-      gain.gain.value = 0;
-      src.connect(gain);
-      gain.connect(actx.destination);
-    } catch (e) { actx = null; gain = null; }
-  }
-  function ramp(target, secs) {
-    if (gain && actx) {
-      const t = actx.currentTime;
-      gain.gain.cancelScheduledValues(t);
-      gain.gain.setValueAtTime(gain.gain.value, t);
-      gain.gain.linearRampToValueAtTime(target, t + secs);
-    } else {
-      audio.volume = clamp(target);
-    }
-  }
-  function playMusic(fade = 4) {
-    wantPlay = true;
-    setupAudioGraph();
-    if (actx && actx.state === "suspended") actx.resume();
-    if (!gain) audio.volume = 0;
+  audio.volume = 1;
+  let musicOn = false;
+  function playMusic() {
     const p = audio.play();
-    const ok = () => { playing = true; ramp(volume, fade); updateSoundUI(); };
-    if (p && p.then) p.then(ok).catch(() => { playing = false; wantPlay = false; updateSoundUI(); });
-    else ok();
+    musicOn = true;
+    if (p && p.catch) p.catch(() => { musicOn = false; armRetry(); });
   }
-  function pauseMusic() {
-    wantPlay = false;
-    ramp(0, .5);
-    setTimeout(() => { if (!wantPlay) { audio.pause(); playing = false; updateSoundUI(); } }, 520);
-    playing = false; updateSoundUI();
+  // Si le navigateur a refusé la lecture, on réessaie au prochain toucher
+  function armRetry() {
+    const retry = () => { if (!musicOn) playMusic(); };
+    ["pointerdown", "touchend", "keydown"].forEach((ev) => addEventListener(ev, retry, { once: true, passive: true }));
   }
-  function updateSoundUI() {
-    sound.classList.toggle("off", !playing);
-    toggle.setAttribute("aria-pressed", String(playing));
-    toggle.setAttribute("aria-label", playing ? "Couper la musique" : "Activer la musique");
-  }
-  toggle.addEventListener("click", () => (playing ? pauseMusic() : playMusic(1.5)));
-  vol.addEventListener("input", () => {
-    volume = vol.value / 100;
-    if (!playing && volume > 0) playMusic(.6);
-    else ramp(volume, .15);
-  });
-  // Met la musique en pause quand l'appli passe en arrière-plan, la reprend au retour
-  let resumeOnShow = false;
+  // Pause quand l'appli passe en arrière-plan, reprise au retour
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { resumeOnShow = playing; if (playing) { audio.pause(); } }
-    else if (resumeOnShow) { playMusic(1.5); }
+    if (!musicOn) return;
+    if (document.hidden) audio.pause(); else audio.play().catch(() => {});
   });
 
   /* ---------------------------------------------------------
-     Particules + gerbes de lumière
+     Particules légères + gerbes de lumière
      --------------------------------------------------------- */
   const cv = $("#particles");
-  const ctx = cv.getContext("2d");
-  let W = 0, H = 0, DPR = 1, dots = [], sparks = [];
-  const tints = {
-    night: [255, 222, 180], ember: [255, 170, 140], dawn: [255, 205, 215], rose: [255, 196, 186], gold: [255, 218, 150],
-  };
+  const ctx = cv.getContext("2d", { alpha: true });
+  let W = 0, H = 0, dots = [], sparks = [];
+  const tints = { night: [255, 222, 180], ember: [255, 170, 140], dawn: [255, 205, 215], rose: [255, 196, 186], gold: [255, 218, 150] };
   let tint = tints.night.slice();
 
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = innerWidth; H = innerHeight;
-    cv.width = W * DPR; cv.height = H * DPR;
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const n = W < 700 ? 42 : 80;
+    cv.width = W; cv.height = H; // résolution 1x : bien assez pour des points lumineux
+    const n = W < 700 ? 26 : 44;
     dots = Array.from({ length: n }, () => newDot(true));
   }
   function newDot(anywhere) {
-    return {
-      x: Math.random() * W,
-      y: anywhere ? Math.random() * H : H + 10,
-      r: .5 + Math.random() * 1.7,
-      vy: .08 + Math.random() * .28,
-      ph: Math.random() * Math.PI * 2,
-      sw: .2 + Math.random() * .5,
-      a: .15 + Math.random() * .55,
-    };
+    return { x: Math.random() * W, y: anywhere ? Math.random() * H : H + 6, r: .7 + Math.random() * 1.6, vy: .12 + Math.random() * .3, ph: Math.random() * 6.28, a: .25 + Math.random() * .5 };
   }
-  function burst(x, y, n = 70, power = 4) {
+  function burst(x, y, n = 50, power = 4) {
+    if (reduced) return;
     for (let i = 0; i < n; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const sp = (.4 + Math.random()) * power;
-      sparks.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1.2, r: .8 + Math.random() * 2, life: 1, d: .008 + Math.random() * .012 });
+      const ang = Math.random() * 6.28, sp = (.4 + Math.random()) * power;
+      sparks.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1.2, r: .8 + Math.random() * 1.8, life: 1, d: .012 + Math.random() * .014 });
     }
   }
-  let last = performance.now();
+  let last = performance.now(), running = true;
   function frame(now) {
+    if (!running) return;
     const dt = Math.min(3, (now - last) / 16.67); last = now;
     const target = tints[body.dataset.phase] || tints.night;
-    for (let i = 0; i < 3; i++) tint[i] += (target[i] - tint[i]) * .02 * dt;
-    const [r, g, b] = tint.map(Math.round);
+    for (let i = 0; i < 3; i++) tint[i] += (target[i] - tint[i]) * .03 * dt;
+    const rgb = tint.map(Math.round).join(",");
     ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = "lighter";
     for (const d of dots) {
-      d.y -= d.vy * dt; d.ph += .01 * dt;
-      d.x += Math.sin(d.ph) * d.sw * .3 * dt;
-      if (d.y < -10) Object.assign(d, newDot(false));
-      const tw = .6 + .4 * Math.sin(d.ph * 3);
-      ctx.fillStyle = `rgba(${r},${g},${b},${d.a * tw * .25})`;
-      ctx.beginPath(); ctx.arc(d.x, d.y, d.r * 3.2, 0, 7); ctx.fill();
-      ctx.fillStyle = `rgba(${r},${g},${b},${d.a * tw})`;
-      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 7); ctx.fill();
+      d.y -= d.vy * dt; d.ph += .012 * dt; d.x += Math.sin(d.ph) * .12 * dt;
+      if (d.y < -6) Object.assign(d, newDot(false));
+      ctx.globalAlpha = d.a * (.6 + .4 * Math.sin(d.ph * 3));
+      ctx.fillStyle = `rgb(${rgb})`;
+      ctx.fillRect(d.x, d.y, d.r * 1.6, d.r * 1.6);
     }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
-      s.x += s.vx * dt; s.y += s.vy * dt; s.vy += .035 * dt; s.vx *= .985; s.life -= s.d * dt;
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vy += .04 * dt; s.vx *= .985; s.life -= s.d * dt;
       if (s.life <= 0) { sparks.splice(i, 1); continue; }
-      ctx.fillStyle = `rgba(255,${200 + Math.round(40 * s.life)},150,${s.life})`;
-      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * s.life + .3, 0, 7); ctx.fill();
+      ctx.globalAlpha = s.life; ctx.fillStyle = "#ffe0a0";
+      const z = s.r * s.life + .6; ctx.fillRect(s.x, s.y, z, z);
     }
-    ctx.globalCompositeOperation = "source-over";
-    if (!document.hidden) requestAnimationFrame(frame);
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
   }
   resize();
-  addEventListener("resize", () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 150); });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) { last = performance.now(); requestAnimationFrame(frame); } });
-  requestAnimationFrame(frame);
+  addEventListener("resize", () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 200); });
+  document.addEventListener("visibilitychange", () => {
+    running = !document.hidden;
+    if (running) { last = performance.now(); requestAnimationFrame(frame); }
+  });
+  if (!reduced) requestAnimationFrame(frame);
 
   /* ---------------------------------------------------------
-     Intro
+     Intro : un toucher → musique + expérience
      --------------------------------------------------------- */
   const intro = $("#intro");
+  let started = false;
   function start() {
-    playMusic(5);
+    if (started) return;
+    started = true;
+    playMusic();
     const r = $("#startBtn").getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 90, 4.5);
+    burst(r.left + r.width / 2, r.top + r.height / 2, 60, 4);
     intro.classList.add("gone");
     body.classList.remove("locked");
-    sound.hidden = false;
     scrollTo(0, 0);
-    setTimeout(() => intro.remove(), 1700);
+    setTimeout(() => intro.remove(), 800);
   }
-  $("#startBtn").addEventListener("click", start, { once: true });
+  // Toute la page d'intro est cliquable, pas seulement le bouton
+  intro.addEventListener("click", start);
 
   /* ---------------------------------------------------------
-     Préparation des visuels générés
+     Visuels générés
      --------------------------------------------------------- */
   const SVGNS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs = {}) => { const n = document.createElementNS(SVGNS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; };
 
-  // Constellation : un chemin d'étoiles qui monte
+  // Constellation
   const stars = [
     { x: 60, y: 320, t: "Études" },
     { x: 150, y: 262, t: "Avenir" },
@@ -183,9 +130,8 @@
   const defs = el("defs");
   defs.innerHTML = '<radialGradient id="starGlow"><stop offset="0" stop-color="#ffe9c4" stop-opacity=".9"/><stop offset=".35" stop-color="#e8c78f" stop-opacity=".35"/><stop offset="1" stop-color="#e8c78f" stop-opacity="0"/></radialGradient>';
   cons.prepend(defs);
-  // petites étoiles d'ambiance
-  for (let i = 0; i < 28; i++) {
-    cons.prepend(el("circle", { cx: Math.random() * 360, cy: Math.random() * 360, r: (Math.random() * .9 + .3).toFixed(2), fill: "#fff", opacity: (Math.random() * .4 + .1).toFixed(2) }));
+  for (let i = 0; i < 22; i++) {
+    cons.prepend(el("circle", { cx: (Math.random() * 360).toFixed(1), cy: (Math.random() * 360).toFixed(1), r: (Math.random() * .9 + .3).toFixed(2), fill: "#fff", opacity: (Math.random() * .4 + .1).toFixed(2) }));
   }
   const cLines = $(".c-lines", cons), cStars = $(".c-stars", cons);
   const lineEls = [], starEls = [];
@@ -197,7 +143,7 @@
     }
     const g = el("g", { class: "c-star" });
     g.appendChild(el("circle", { class: "glow", cx: s.x, cy: s.y, r: i === stars.length - 1 ? 34 : 22 }));
-    g.appendChild(el("circle", { class: "core", cx: s.x, cy: s.y, r: 1.6 }));
+    g.appendChild(el("circle", { class: "core", cx: s.x, cy: s.y, r: i === stars.length - 1 ? 3.6 : 2.6 }));
     const right = s.x < 200;
     const tx = el("text", { x: right ? s.x + 14 : s.x - 14, y: s.y + 5, "text-anchor": right ? "start" : "end" });
     tx.textContent = s.t;
@@ -205,7 +151,7 @@
     cStars.appendChild(g); starEls.push(g);
   });
 
-  // Fleur qui s'ouvre
+  // Fleur
   const bloom = $("#bloom");
   const petals = [];
   const bDefs = el("defs");
@@ -215,18 +161,21 @@
     '<radialGradient id="bHeart"><stop offset="0" stop-color="#fff3d6"/><stop offset=".5" stop-color="#e8c78f"/><stop offset="1" stop-color="#e8c78f" stop-opacity="0"/></radialGradient>';
   bloom.appendChild(bDefs);
   const petalPath = (len, wid) => `M0 0 C ${wid} ${-len * .3}, ${wid * .8} ${-len * .85}, 0 ${-len} C ${-wid * .8} ${-len * .85}, ${-wid} ${-len * .3}, 0 0 Z`;
-  [[10, 92, 30, "url(#pOuter)", 0, .85], [8, 64, 24, "url(#pInner)", 18, .95]].forEach(([n, len, wid, fill, off, op], layer) => {
+  const bloomG = el("g");
+  bloom.appendChild(bloomG);
+  [[10, 92, 30, "url(#pOuter)", 0, .88], [8, 64, 24, "url(#pInner)", 18, .95]].forEach(([n, len, wid, fill, off, op], layer) => {
     for (let i = 0; i < n; i++) {
-      const g = el("g"); const inner = el("path", { d: petalPath(len, wid), fill, opacity: op, stroke: "rgba(255,230,200,.25)", "stroke-width": .6 });
-      g.appendChild(inner); bloom.appendChild(g);
-      petals.push({ g: inner, rot: (360 / n) * i + off, layer, i, n });
-      inner.setAttribute("transform", `rotate(${(360 / n) * i + off}) scale(0)`);
+      const path = el("path", { d: petalPath(len, wid), fill, opacity: op });
+      bloomG.appendChild(path);
+      const rot = (360 / n) * i + off;
+      petals.push({ el: path, rot, layer, i, n, k: -1 });
+      path.setAttribute("transform", `rotate(${rot}) scale(0)`);
     }
   });
   const heart = el("circle", { cx: 0, cy: 0, r: 0, fill: "url(#bHeart)" });
-  bloom.appendChild(heart);
+  bloomG.appendChild(heart);
 
-  // Phrases cinétiques : découpage en mots
+  // Phrases animées : découpage en mots
   $$(".kin").forEach((p) => {
     let i = 0;
     const walk = (node) => {
@@ -247,62 +196,74 @@
 
   /* ---------------------------------------------------------
      Scènes liées au défilement
+     Les positions sont mesurées une fois (et au redimensionnement),
+     puis chaque défilement ne fait que de simples calculs.
      --------------------------------------------------------- */
-  const scrollies = $$(".scrolly").map((sec) => ({ sec, steps: $$("[data-at],[data-out]", sec), p: -1 }));
+  const scrollies = $$(".scrolly").map((sec) => ({ sec, steps: $$("[data-at],[data-out]", sec).map((n) => ({ n, at: parseFloat(n.dataset.at || 0), out: n.dataset.out ? parseFloat(n.dataset.out) : 2, on: null, hint: n.classList.contains("scroll-hint") })), p: -1, top: 0, len: 1 }));
   const arcPath = $("#arcPath"), arcSun = $("#arcSun"), arcLen = arcPath.getTotalLength();
+  const arcPts = Array.from({ length: 61 }, (_, i) => arcPath.getPointAtLength((arcLen * i) / 60));
   const thread = $("#thread"), tA = $(".thread__a", thread), tB = $(".thread__b", thread);
   const datecard = $("#datecard");
   const progressBar = $(".progress");
-  let snapped = false;
+  let snapped = false, flipped = false, docLen = 1;
+
+  function measure() {
+    const vh = innerHeight;
+    for (const s of scrollies) {
+      const r = s.sec.getBoundingClientRect();
+      s.top = r.top + scrollY;
+      s.len = Math.max(1, r.height - vh);
+      s.p = -1;
+    }
+    docLen = Math.max(1, document.documentElement.scrollHeight - vh);
+  }
 
   const handlers = {
     "s-soir": (p) => {
-      datecard.classList.toggle("flipped", p > .44);
-      const k = norm(p, .55, .95);
-      const pt = arcPath.getPointAtLength(arcLen * k);
-      arcSun.setAttribute("cx", pt.x); arcSun.setAttribute("cy", pt.y);
+      const f = p > .44;
+      if (f !== flipped) { flipped = f; datecard.classList.toggle("flipped", f); }
+      const pt = arcPts[Math.round(norm(p, .55, .95) * 60)];
+      arcSun.setAttribute("transform", `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)})`);
     },
     "s-fil": (p) => {
-      tA.style.strokeDashoffset = 1 - norm(p, .05, .36);
-      tB.style.strokeDashoffset = 1 - norm(p, .36, .66);
+      tA.style.strokeDashoffset = (1 - norm(p, .05, .36)).toFixed(3);
+      tB.style.strokeDashoffset = (1 - norm(p, .36, .66)).toFixed(3);
       const s = p > .72;
       if (s !== snapped) {
         snapped = s; thread.classList.toggle("snap", s);
-        if (s) { const r = thread.getBoundingClientRect(); burst(r.left + r.width * .475, r.top + r.height * .5, 26, 2); }
+        if (s) { const r = thread.getBoundingClientRect(); burst(r.left + r.width * .475, r.top + r.height * .5, 20, 2); }
       }
     },
     "s-chemin": (p) => {
       const seg = .82 / (stars.length - 1);
       starEls.forEach((g, i) => g.classList.toggle("lit", p >= i * seg + .02));
-      lineEls.forEach((ln, i) => (ln.style.strokeDashoffset = 1 - norm(p, i * seg + .02, (i + 1) * seg + .02)));
+      lineEls.forEach((ln, i) => (ln.style.strokeDashoffset = (1 - norm(p, i * seg + .02, (i + 1) * seg + .02)).toFixed(3)));
     },
     "s-grandir": (p) => {
-      petals.forEach((pt) => {
-        const start = (pt.layer ? .3 : .05) + (pt.i / pt.n) * .18;
-        const k = norm(p, start, start + .42);
+      for (const pt of petals) {
+        const start = (pt.layer ? .28 : .04) + (pt.i / pt.n) * .16;
+        const k = norm(p, start, start + .4);
+        if (Math.abs(k - pt.k) < .004) continue;
+        pt.k = k;
         const e = 1 - Math.pow(1 - k, 3);
-        pt.g.setAttribute("transform", `rotate(${pt.rot + (1 - e) * 40}) scale(${e.toFixed(3)})`);
-      });
-      heart.setAttribute("r", (norm(p, .55, .95) * 30).toFixed(2));
-      bloom.style.transform = `rotate(${(p * 24).toFixed(2)}deg)`;
+        pt.el.setAttribute("transform", `rotate(${(pt.rot + (1 - e) * 40).toFixed(1)}) scale(${e.toFixed(3)})`);
+      }
+      heart.setAttribute("r", (norm(p, .5, .9) * 30).toFixed(1));
+      bloomG.setAttribute("transform", `rotate(${(p * 24).toFixed(1)})`);
     },
   };
 
   function update() {
-    const vh = innerHeight;
-    const docH = document.documentElement.scrollHeight - vh;
-    progressBar.style.setProperty("--progress", docH > 0 ? (scrollY / docH).toFixed(4) : 0);
+    const y = scrollY, vh = innerHeight;
+    progressBar.style.setProperty("--progress", (y / docLen).toFixed(4));
     for (const s of scrollies) {
-      const r = s.sec.getBoundingClientRect();
-      if (r.bottom < -vh || r.top > vh * 2) continue;
-      const p = PREVIEW ? (params.has("p") ? +params.get("p") : 1) : clamp(-r.top / (r.height - vh));
-      if (Math.abs(p - s.p) < .0005) continue;
+      if (y + vh < s.top - vh || y > s.top + s.len + vh) continue; // scène loin de l'écran
+      const p = PREVIEW ? (params.has("p") ? +params.get("p") : 1) : clamp((y - s.top) / s.len);
+      if (Math.abs(p - s.p) < .001) continue;
       s.p = p;
-      for (const n of s.steps) {
-        const at = parseFloat(n.dataset.at || 0), out = n.dataset.out ? parseFloat(n.dataset.out) : 2;
-        const show = p >= at && p < out;
-        n.classList.toggle("on", show);
-        if (n.classList.contains("scroll-hint")) n.classList.toggle("off", !show);
+      for (const st of s.steps) {
+        const show = p >= st.at && p < st.out;
+        if (show !== st.on) { st.on = show; st.n.classList.toggle("on", show); if (st.hint) st.n.classList.toggle("off", !show); }
       }
       const h = handlers[s.sec.id];
       if (h) h(p);
@@ -310,7 +271,16 @@
   }
   let ticking = false;
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { update(); ticking = false; }); } }, { passive: true });
-  addEventListener("resize", update);
+  addEventListener("resize", () => { clearTimeout(measure.t); measure.t = setTimeout(() => { measure(); update(); }, 150); });
+  addEventListener("load", () => { measure(); update(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); update(); });
+  if ("ResizeObserver" in window) {
+    let lastH = 0;
+    new ResizeObserver(() => {
+      const h = document.documentElement.scrollHeight;
+      if (h !== lastH) { lastH = h; measure(); update(); }
+    }).observe($("#story"));
+  }
 
   /* ---------------------------------------------------------
      Phases du ciel + apparitions
@@ -330,13 +300,13 @@
         finalBurstDone = true;
         setTimeout(() => {
           const r = e.target.getBoundingClientRect();
-          burst(r.left + r.width / 2, r.top + r.height * .4, 140, 6);
-          setTimeout(() => burst(r.left + r.width * .2, r.top + r.height * .3, 60, 4), 500);
-          setTimeout(() => burst(r.left + r.width * .8, r.top + r.height * .3, 60, 4), 900);
-        }, 900);
+          burst(r.left + r.width / 2, r.top + r.height * .4, 90, 5.5);
+          setTimeout(() => burst(r.left + r.width * .2, r.top + r.height * .3, 40, 3.5), 350);
+          setTimeout(() => burst(r.left + r.width * .8, r.top + r.height * .3, 40, 3.5), 650);
+        }, 500);
       }
     });
-  }, { threshold: .25, rootMargin: "0px 0px -8% 0px" });
+  }, { threshold: .12 });
   $$(".reveal, .portrait").forEach((n) => revealIO.observe(n));
 
   /* ---------------------------------------------------------
@@ -347,47 +317,29 @@
     if (candle.classList.contains("lit")) return;
     candle.classList.add("lit"); zone.classList.add("lit");
     const r = $(".candle__flame", candle).getBoundingClientRect();
-    setTimeout(() => burst(r.left + r.width / 2, r.top + r.height / 2, 40, 2.2), 300);
-    setTimeout(() => { body.dataset.phase = "dawn"; }, 1400);
-    setTimeout(() => { body.dataset.phase = "ember"; }, 2600);
+    setTimeout(() => burst(r.left + r.width / 2, r.top + r.height / 2, 30, 2), 200);
   });
 
   /* ---------------------------------------------------------
-     Lanternes de prière
+     Lanternes : chacune change la lumière de la scène
      --------------------------------------------------------- */
   const released = new Set();
+  const light = $("#prayerLight");
   $$(".lantern").forEach((l) => {
     l.addEventListener("click", () => {
       const w = l.dataset.wish;
       if (released.has(w)) return;
       released.add(w);
       l.classList.add("up");
+      // la lumière de la scène prend la couleur de cette lanterne
+      light.classList.remove("on");
+      requestAnimationFrame(() => { light.style.setProperty("--glow", l.dataset.glow); light.classList.add("on"); });
       const r = l.getBoundingClientRect();
-      burst(r.left + r.width / 2, r.top + 30, 22, 1.6);
-      const li = $(`.prayers li[data-wish="${w}"]`);
-      setTimeout(() => li.classList.add("on"), 500);
+      burst(r.left + r.width / 2, r.top + 30, 18, 1.6);
+      setTimeout(() => $(`.prayers li[data-wish="${w}"]`).classList.add("on"), 300);
       if (released.size === 3) $("#lanternHint").style.opacity = 0;
     });
   });
-
-  /* ---------------------------------------------------------
-     Portrait : légère profondeur au toucher / à la souris
-     --------------------------------------------------------- */
-  const portrait = $("#portrait"), frameEl = $(".portrait__frame", portrait);
-  if (!reduced) {
-    const tilt = (x, y) => { frameEl.style.setProperty("--ry", `${(x * 7).toFixed(2)}deg`); frameEl.style.setProperty("--rx", `${(-y * 7).toFixed(2)}deg`); };
-    portrait.addEventListener("pointermove", (e) => {
-      const r = portrait.getBoundingClientRect();
-      tilt((e.clientX - r.left) / r.width - .5, (e.clientY - r.top) / r.height - .5);
-    });
-    portrait.addEventListener("pointerleave", () => tilt(0, 0));
-    addEventListener("scroll", () => {
-      const r = portrait.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight) return;
-      const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-      portrait.style.setProperty("--py", `${(k * 60).toFixed(1)}px`);
-    }, { passive: true });
-  }
 
   /* ---------------------------------------------------------
      Lettre
@@ -400,31 +352,26 @@
   });
   $("#seal").addEventListener("click", () => {
     envelope.classList.add("open");
-    setTimeout(() => envelope.classList.add("gone"), 2100);
-    setTimeout(() => { letter.classList.add("reading"); sheet.scrollTop = 0; sheet.focus({ preventScroll: true }); }, 2400);
+    setTimeout(() => envelope.classList.add("gone"), 1200);
+    setTimeout(() => { letter.classList.add("reading"); sheet.scrollTop = 0; sheet.focus({ preventScroll: true }); }, 1400);
   });
-  const closeLetter = () => {
-    letter.classList.remove("show"); letter.setAttribute("aria-hidden", "true"); body.classList.remove("locked");
-  };
+  const closeLetter = () => { letter.classList.remove("show"); letter.setAttribute("aria-hidden", "true"); body.classList.remove("locked"); };
   $("#closeLetter").addEventListener("click", closeLetter);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && letter.classList.contains("show")) closeLetter(); });
-
-  $("#replay").addEventListener("click", () => {
-    scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-  });
+  $("#replay").addEventListener("click", () => scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }));
 
   /* ---------------------------------------------------------
      Mode aperçu (tests)
      --------------------------------------------------------- */
   if (PREVIEW) {
     document.documentElement.classList.add("preview");
-    intro.remove(); body.classList.remove("locked"); sound.hidden = false;
+    intro.remove(); body.classList.remove("locked");
     $$(".reveal, .portrait").forEach((n) => n.classList.add("in"));
     candle.click();
     $$(".lantern").forEach((l) => l.click());
     if (params.get("preview") === "letter") { $("#openLetter").click(); envelope.classList.add("open", "gone"); letter.classList.add("reading"); }
-    if (params.get("preview") === "envelope") { $("#openLetter").click(); envelope.classList.add("open"); }
-  }
+    if (params.get("preview") === "envelope") { $("#openLetter").click(); envelope.classList.add("open"); }  }
 
+  measure();
   update();
 })();
