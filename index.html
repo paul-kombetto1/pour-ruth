@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Joyeux anniversaire !</title>
+  <meta name="description" content="Un site pour célébrer un anniversaire spécial.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Accueil -->
+  <header class="hero" id="accueil">
+    <p class="hero__eyebrow">Aujourd'hui, on célèbre</p>
+    <h1 class="hero__title">Joyeux anniversaire, <span id="prenom">[Prénom]</span> !</h1>
+    <p class="hero__date" id="date-anniv">[Date]</p>
+    <a href="#message" class="btn">Découvrir la surprise</a>
+  </header>
+
+  <main>
+    <!-- Compte à rebours -->
+    <section class="section" id="compte-a-rebours">
+      <h2>Le grand jour</h2>
+      <div class="countdown" id="countdown">
+        <div><span id="cd-jours">0</span><small>jours</small></div>
+        <div><span id="cd-heures">0</span><small>heures</small></div>
+        <div><span id="cd-minutes">0</span><small>minutes</small></div>
+        <div><span id="cd-secondes">0</span><small>secondes</small></div>
+      </div>
+    </section>
+
+    <!-- Message -->
+    <section class="section" id="message">
+      <h2>Un mot pour toi</h2>
+      <p class="message">[Ton message ici]</p>
+    </section>
+
+    <!-- Galerie -->
+    <section class="section" id="galerie">
+      <h2>Nos souvenirs</h2>
+      <div class="gallery" id="gallery">
+        <!-- Les photos seront ajoutées dans assets/images/ -->
+      </div>
+    </section>
+
+    <!-- Mots des proches -->
+    <section class="section" id="voeux">
+      <h2>Les vœux de tes proches</h2>
+      <div class="wishes" id="wishes"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Fait avec amour ❤</p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

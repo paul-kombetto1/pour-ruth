@@ -1,0 +1,74 @@
+:root {
+  --rose: #e8a0b4;
+  --rose-fonce: #b8546f;
+  --or: #d4a24c;
+  --creme: #fdf8f3;
+  --texte: #3a2e33;
+  --serif: "Playfair Display", Georgia, serif;
+  --sans: "Poppins", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  color: var(--texte);
+  background: var(--creme);
+  line-height: 1.7;
+}
+
+/* Accueil */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  background: linear-gradient(160deg, #fbe3ea 0%, var(--creme) 60%, #f7ead2 100%);
+}
+.hero__eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: .85rem; color: var(--rose-fonce); }
+.hero__title { font-family: var(--serif); font-size: clamp(2.2rem, 7vw, 4.5rem); margin: .5rem 0 1rem; }
+.hero__title span { color: var(--rose-fonce); font-style: italic; }
+.hero__date { color: var(--or); font-weight: 600; margin-bottom: 2rem; }
+
+.btn {
+  display: inline-block;
+  padding: .9rem 2rem;
+  border-radius: 999px;
+  background: var(--rose-fonce);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform .2s, box-shadow .2s;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(184, 84, 111, .3); }
+
+/* Sections */
+.section { max-width: 960px; margin: 0 auto; padding: 5rem 1.5rem; text-align: center; }
+.section h2 { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 2rem; }
+
+.countdown { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+.countdown div {
+  min-width: 100px; padding: 1.2rem; border-radius: 16px;
+  background: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, .06);
+}
+.countdown span { display: block; font-family: var(--serif); font-size: 2.4rem; color: var(--rose-fonce); }
+.countdown small { text-transform: uppercase; letter-spacing: .1em; font-size: .75rem; }
+
+.message { font-size: 1.15rem; max-width: 680px; margin: 0 auto; white-space: pre-line; }
+
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+
+.wishes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; text-align: left; }
+.wish { background: #fff; padding: 1.5rem; border-radius: 16px; border-top: 4px solid var(--rose); }
+.wish p { font-style: italic; }
+.wish strong { display: block; margin-top: .8rem; color: var(--rose-fonce); }
+
+.footer { text-align: center; padding: 2rem; font-size: .9rem; color: #8a7a80; }
