@@ -115,6 +115,7 @@ body[data-phase="gold"]  .l-gold { opacity: 1; }
   font-size: .66rem; letter-spacing: .24em; text-transform: uppercase; color: var(--ivory-faint); transition: opacity .4s ease;
 }
 .scroll-hint.off { opacity: 0; }
+.scroll-hint__text { font-family: var(--serif); font-style: italic; font-size: clamp(1rem, 4.2vw, 1.2rem); letter-spacing: .02em; text-transform: none; line-height: 1.4; color: var(--ivory-soft); }
 .scroll-hint span { width: 1px; height: 32px; background: linear-gradient(var(--gold), transparent); animation: drip 1.8s ease-in-out infinite; transform-origin: top; }
 
 /* Carte de date */
