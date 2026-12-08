@@ -15,9 +15,10 @@ En ligne : https://paul-kombetto1.github.io/anniversaire/
 | IV | Mes prières | Trois lanternes à libérer : santé, protection, projets |
 | V | Ton chemin | Une constellation : études, avenir, ambitions, opportunités, objectifs |
 | VI | Grandir | Une fleur qui s'ouvre au fil des mots |
-| VII | Toi | La photographie, révélée dans la lumière |
-| VIII | Ce que je crois | Typographie animée : confiance, fierté, grands rêves |
-| IX | Pour toujours | Les trois choses à retenir, la signature, et la lettre intégrale dans son enveloppe |
+| VII | Vingt ans | Les années défilent de 1 à 20 sur un cercle de lumière |
+| VIII | Toi | La photographie, révélée dans la lumière |
+| IX | Ce que je crois | Typographie animée : confiance, fierté, grands rêves |
+| X | Pour toujours | Les trois choses à retenir, la signature « ton frère Paul », et la lettre intégrale dans son enveloppe |
 
 ## Structure
 
