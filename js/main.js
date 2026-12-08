@@ -43,6 +43,18 @@
     };
     requestAnimationFrame(stepFade);
   }
+  // Préchargement de la musique de l'histoire : une lecture muette d'un instant
+  // (autorisée partout, même sur iPhone) force le navigateur à la télécharger dès maintenant.
+  let primed = false;
+  function primeMain() {
+    if (primed || current === audio) return;
+    primed = true;
+    audio.muted = true;
+    const p = audio.play();
+    const stop = () => { if (current !== audio) { audio.pause(); audio.currentTime = 0; } audio.muted = false; };
+    if (p && p.then) p.then(stop).catch(() => { primed = false; audio.muted = false; });
+    else stop();
+  }
   // Pause quand l'appli passe en arrière-plan, reprise au retour
   document.addEventListener("visibilitychange", () => {
     if (!current) return;
@@ -118,11 +130,13 @@
   let revealed = false;
   function revealIntro() { revealed = true; intro.classList.remove("pending", "waiting"); }
   function unlockIntro() {
+    primeMain();
     if (!intro.classList.contains("waiting")) return;
     play(introAudio);
     revealIntro();
   }
   if (!PREVIEW) {
+    primeMain();
     let blocked = false;
     const p = play(introAudio);
     if (p && p.catch) p.catch(() => { blocked = true; if (!revealed) { intro.classList.remove("pending"); intro.classList.add("waiting"); } });
@@ -135,8 +149,16 @@
   function start() {
     if (started) return;
     started = true;
-    fadeOut(introAudio, 1200);
+    audio.muted = false;
     play(audio);
+    // La musique d'accueil continue jusqu'à ce que celle de l'histoire joue vraiment : aucun blanc.
+    let handed = false;
+    const handOver = () => { if (handed) return; handed = true; fadeOut(introAudio, 1200); };
+    if (!audio.paused && audio.readyState >= 3) handOver();
+    else {
+      audio.addEventListener("playing", handOver, { once: true });
+      setTimeout(handOver, 10000); // filet de sécurité si la connexion est très lente
+    }
     const r = $("#startBtn").getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, 60, 4);
     intro.classList.add("gone");
