@@ -2,7 +2,7 @@
 
 Une petite expérience narrative : de la nuit du 6 décembre à la lumière de ses vingt ans.
 
-En ligne : https://paul-kombetto1.github.io/anniversaire/
+En ligne : https://paul-kombetto1.github.io/pour-ruth/
 
 ## Les chapitres
 
